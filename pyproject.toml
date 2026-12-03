@@ -16,7 +16,7 @@ authors = [
 ]
 keywords = ["post-quantum", "pqc", "hybrid", "ml-kem", "ml-dsa", "c-bindings", "crypto-sdk"]
 classifiers = [
-    "Development Status :: 3 - Alpha",
+    "Development Status :: 5 - Production/Stable",
     "Intended Audience :: Developers",
     "Operating System :: OS Independent",
     "Programming Language :: Python :: 3",
