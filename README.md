@@ -41,6 +41,51 @@ pqblocks kem decaps --in encaps.json --out shared.key
 - **Strict Verification:** Verified against official NIST ACVP known answer tests with 105 automated test cases ([TESTING.md](TESTING.md)).
 - **Licence:** Apache-2.0.
 
+## Architecture
+
+```mermaid
+flowchart TD
+    Caller["Caller (Python ctypes / C API / pqblocks CLI)"] -->|"dlopen / C ABI"| KemLib["libpqblocks_kem.so (pqblocks_kem.c)"]
+    Caller -->|"dlopen / C ABI"| SigLib["libpqblocks_sig.so (pqblocks_sig.c)"]
+    Caller --> PolicyLib["libpqblocks_policy.so (pqblocks_policy.c)"]
+    Caller --> ErrLib["libpqblocks_errors.so (PQBLOCKS_strerror)"]
+
+    KemLib -->|"OQS_KEM ML-KEM-768 (1184B ek, 1088B ct)"| LibOQS["liboqs.so.9"]
+    KemLib -->|"EVP_PKEY_X25519 + HKDF-SHA256 + HMAC-SHA256"| OpenSSL["OpenSSL EVP / HMAC"]
+    SigLib -->|"OQS_SIG ML-DSA-65 (1952B pk, 3309B sig)"| LibOQS
+    SigLib -->|"SHA3-256 M' prefix + Ed25519 (64B sig)"| OpenSSL
+    PolicyLib -->|"Validates pqblocks-policy/v1 JSON"| Suite["Suite: X25519MLKEM768-Ed25519MLDSA65-HKDF"]
+```
+
+```mermaid
+sequenceDiagram
+    participant App as "Application / pqblocks CLI"
+    participant KEM as "libpqblocks_kem.so"
+    participant OQS as "liboqs (ML-KEM-768)"
+    participant EVP as "OpenSSL (X25519 / HKDF / HMAC)"
+
+    App->>KEM: "PQBLOCKS_KEM_X25519_MLKEM768_new()"
+    KEM->>OQS: "OQS_KEM_new('ML-KEM-768') keypair (1184B ek, 2400B dk)"
+    KEM->>EVP: "Derive X25519 keypair (32B pub, 32B priv)"
+    KEM-->>App: "Opaque PQBLOCKS_KEM_X25519_MLKEM768 handle"
+
+    App->>KEM: "PQBLOCKS_KEM_X25519_MLKEM768_encaps(kem)"
+    KEM->>OQS: "encaps(ek) -> 1088B mlkem_ct + 32B ss_mlkem"
+    KEM->>EVP: "Ephemeral X25519 exchange -> 32B ss_x25519"
+    KEM->>EVP: "HKDF-SHA256 + HMAC-SHA256('pqblocks-key-confirm-v1')"
+    KEM-->>App: "1120B ciphertext + 32B shared_secret + envelope_json"
+
+    App->>KEM: "PQBLOCKS_KEM_X25519_MLKEM768_decaps(kem, ct, envelope_json)"
+    KEM->>KEM: "envelope_ok() checks suite_id, kdf, key_confirm"
+    alt "Envelope or confirmation tag invalid"
+        KEM-->>App: "PQBLOCKS_ERR_ENVELOPE_MISMATCH / KEY_CONFIRMATION_FAILED"
+    else "Envelope and tag valid"
+        KEM->>OQS: "decaps(mlkem_ct, dk) -> ss_mlkem"
+        KEM->>EVP: "X25519 exchange + HKDF-SHA256 + verify HMAC tag"
+        KEM-->>App: "32B shared_secret (PQBLOCKS_SUCCESS)"
+    end
+```
+
 ## Usage
 
 ### Command-Line Interface (CLI)
