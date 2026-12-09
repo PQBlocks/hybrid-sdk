@@ -1,5 +1,8 @@
 # pqblocks-core
 
+[![PyPI version](https://img.shields.io/pypi/v/pqblocks-core.svg)](https://pypi.org/project/pqblocks-core/)
+[![Docs](https://img.shields.io/badge/docs-pqblocks.github.io-059669.svg)](https://pqblocks.github.io/packages/core/)
+
 Post-quantum hybrid cryptography core SDK with C shared libraries and policy enforcement.
 Use it for native, high-performance hybrid key encapsulation (ML-KEM-768 + X25519) and composite signatures (ML-DSA-65 + Ed25519) with C-speed bindings and policy governance.
 Standards implemented: NIST FIPS 203 (ML-KEM), NIST FIPS 204 (ML-DSA), RFC 7748 (X25519), RFC 8032 (Ed25519), RFC 5869 (HKDF), and draft-ietf-lamps-pq-composite-sigs.
@@ -113,3 +116,8 @@ Full verification artifacts, test matrices, and reproducibility evidence:
 - `pqblocks-scan`: Quantum-readiness and cryptographic discovery scanner.
 - `pqblocks-lint`: Static AST analysis for migration linting.
 - `pqblocks-agility`: Cryptographic Bill of Materials (CBOM) and agility assessment.
+
+## Package Links
+
+- Package Registry: [PyPI (`pqblocks-core`)](https://pypi.org/project/pqblocks-core/)
+- Documentation: [PQBlocks Docs](https://pqblocks.github.io/packages/core/)
