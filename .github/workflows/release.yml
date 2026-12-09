@@ -8,10 +8,30 @@ jobs:
   build:
     runs-on: ubuntu-latest
     container: quay.io/pypa/manylinux_2_28_x86_64
+    outputs:
+      already_published: ${{ steps.check_pypi.outputs.exists }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           persist-credentials: false
+      - name: Check if already published on PyPI
+        id: check_pypi
+        env:
+          TAG_NAME: ${{ github.event.release.tag_name }}
+        run: |
+          /opt/python/cp312-cp312/bin/python - <<'PY'
+          import os, tomllib, urllib.request, urllib.error
+          pkg = tomllib.load(open("pyproject.toml", "rb"))["project"]["name"]
+          ver = os.environ["TAG_NAME"].lstrip("v")
+          try:
+              with urllib.request.urlopen(f"https://pypi.org/pypi/{pkg}/{ver}/json", timeout=10) as r:
+                  exists = (r.status == 200)
+          except urllib.error.HTTPError:
+              exists = False
+          print(f"PyPI {pkg}=={ver} already exists: {exists}")
+          with open(os.environ["GITHUB_OUTPUT"], "a") as f:
+              f.write(f"exists={'true' if exists else 'false'}\n")
+          PY
       - run: bash scripts/build_manylinux.sh && /opt/python/cp312-cp312/bin/python -m pip install build cyclonedx-bom && /opt/python/cp312-cp312/bin/python -m build -s
       - name: CycloneDX SBOM
         run: |
@@ -23,6 +43,7 @@ jobs:
           path: dist/
   publish-pypi:
     needs: build
+    if: needs.build.outputs.already_published != 'true'
     runs-on: ubuntu-latest
     environment: pypi
     permissions:
