@@ -1,7 +1,7 @@
 # pqblocks-core
 
 [![PyPI version](https://img.shields.io/pypi/v/pqblocks-core.svg)](https://pypi.org/project/pqblocks-core/)
-[![Docs](https://img.shields.io/badge/docs-pqblocks.github.io-059669.svg)](https://pqblocks.github.io/packages/core/)
+[![Docs](https://img.shields.io/badge/docs-docs.pqblocks.org-059669.svg)](https://docs.pqblocks.org/packages/core/)
 
 Post-quantum hybrid cryptography core SDK with C shared libraries and policy enforcement.
 Use it for native, high-performance hybrid key encapsulation (ML-KEM-768 + X25519) and composite signatures (ML-DSA-65 + Ed25519) with C-speed bindings and policy governance.
@@ -165,4 +165,4 @@ Full verification artifacts, test matrices, and reproducibility evidence:
 ## Package Links
 
 - Package Registry: [PyPI (`pqblocks-core`)](https://pypi.org/project/pqblocks-core/)
-- Documentation: [PQBlocks Docs](https://pqblocks.github.io/packages/core/)
+- Documentation: [PQBlocks Docs](https://docs.pqblocks.org/packages/core/)
